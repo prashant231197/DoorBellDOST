@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
  * - On Android Emulator: uses http://10.0.2.2:4546
  * - On Physical Android Phone over Wi-Fi: set LAN_API_URL to your PC's IPv4 (e.g. http://192.168.1.10:4546)
  */
-const LAN_API_URL = '';
+const LAN_API_URL = 'https://scanned-resolve-searched-collecting.trycloudflare.com';
 
 export const API_BASE_URL =
   LAN_API_URL ||

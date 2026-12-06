@@ -198,7 +198,7 @@ export const ApiClient = {
             lng: baseSession.lng,
           }),
         },
-        2500
+        5500
       );
 
       const { data } = await parseJsonSafe(res);
@@ -512,7 +512,7 @@ export const ApiClient = {
       const res = await fetchWithTimeout(
         `${API_BASE_URL}/address/recommend?latlng=${encodeURIComponent(`${lat},${lng}`)}`,
         { method: 'GET', headers: { Accept: 'application/json' } },
-        2500
+        5500
       );
       if (res.ok) {
         const { data } = await parseJsonSafe(res);
@@ -661,7 +661,7 @@ export const ApiClient = {
   getNotifications(token: string) {
     return apiRequest<{ notifications: AppNotification[] }>('/api/notifications', {
       token,
-      timeoutMs: 3000,
+      timeoutMs: 6000,
     });
   },
 
@@ -669,14 +669,14 @@ export const ApiClient = {
     return apiRequest<{ ok: boolean }>(`/api/notifications/${notificationId}/read`, {
       method: 'POST',
       token,
-      timeoutMs: 2500,
+      timeoutMs: 5000,
     });
   },
 
   getSuperuserOrders(token: string) {
     return apiRequest<{ orders: BookingRecord[] }>('/api/superuser/orders', {
       token,
-      timeoutMs: 3500,
+      timeoutMs: 6000,
     });
   },
 
@@ -691,7 +691,7 @@ export const ApiClient = {
         method: 'POST',
         token,
         body: JSON.stringify(payload),
-        timeoutMs: 3500,
+        timeoutMs: 6000,
       }
     );
   },
