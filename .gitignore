@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Expo / Web / Dist builds
+.expo/
+dist-android/
+dist-web/
+web-build/
+
+# Android Gradle & Build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/app/.cxx/
+android/local.properties
+
+# Built APKs & Keystores
+*.apk
+*.aab
+*.jks
+
+# Local SQLite database runtime files
+server/*.db
+server/*.db-shm
+server/*.db-wal
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
