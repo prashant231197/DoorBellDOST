@@ -27,8 +27,15 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
       <View style={styles.row}>
         {showBack ? (
           <Pressable
-            onPress={() => navigation.goBack()}
+            onPress={() => {
+              if (navigation.canGoBack()) {
+                navigation.goBack();
+              } else {
+                navigation.navigate('Tabs' as never);
+              }
+            }}
             style={styles.backBtn}
+            hitSlop={8}
             accessibilityRole="button"
           >
             <MaterialCommunityIcons name="arrow-left" size={20} color={Colors.white} />

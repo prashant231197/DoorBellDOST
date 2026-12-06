@@ -4,13 +4,13 @@ import {
   Image,
   Modal,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
@@ -88,12 +88,22 @@ export const PassQuestsScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Emerald Top Banner matching Screenshot 1 (Pronto MONEY -> DoorbellDost MONEY) */}
         <LinearGradient colors={[Colors.emerald, Colors.emeraldDark]} style={styles.moneyBanner}>
           <View style={styles.bannerTopRow}>
-            <Pressable onPress={() => navigation.goBack()} style={styles.circleBtn}>
+            <Pressable
+              onPress={() => {
+                if (navigation.canGoBack()) {
+                  navigation.goBack();
+                } else {
+                  (navigation as any).navigate('Home');
+                }
+              }}
+              hitSlop={8}
+              style={styles.circleBtn}
+            >
               <MaterialCommunityIcons name="chevron-left" size={22} color={Colors.white} />
             </Pressable>
             <Pressable onPress={() => setHelpOpen(true)} style={styles.circleBtn}>

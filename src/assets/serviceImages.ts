@@ -2,7 +2,8 @@ import { ImageSourcePropType } from 'react-native';
 
 export const BrandLogo3D: ImageSourcePropType = require('../../assets/images/doorbelldost_3d_logo.png');
 export const LoginIllustration: ImageSourcePropType = require('../../assets/images/login_illustration.png');
-export const HeroImage: ImageSourcePropType = BrandLogo3D;
+export const HeroHelperMale3D: ImageSourcePropType = require('../../assets/images/hero_helper_male_3d.png');
+export const HeroImage: ImageSourcePropType = HeroHelperMale3D;
 
 export const Ui3dIcons = {
   schedule: require('../../assets/images/icon_3d_schedule.jpg') as ImageSourcePropType,
@@ -12,7 +13,7 @@ export const Ui3dIcons = {
 };
 
 export const ServiceImages: Record<string, ImageSourcePropType> = {
-  hourly_service: require('../../assets/images/svc_hourly_partner.jpg'),
+  hourly_service: HeroHelperMale3D,
   bathroom: require('../../assets/images/svc_bathroom.jpg'),
   fridge: require('../../assets/images/svc_fridge.jpg'),
   packing: require('../../assets/images/svc_packing.png'),

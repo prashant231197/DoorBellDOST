@@ -2,7 +2,7 @@
   "expo": {
     "name": "DoorbellDost",
     "slug": "doorbelldost",
-    "version": "2.0.5",
+    "version": "2.0.6",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -19,7 +19,7 @@
     },
     "android": {
       "package": "com.company.doorbelldost",
-      "versionCode": 305,
+      "versionCode": 306,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"

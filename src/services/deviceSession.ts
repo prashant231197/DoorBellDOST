@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Platform } from 'react-native';
+import { NativeModules, PermissionsAndroid, Platform } from 'react-native';
 
 const DEVICE_ID_KEY = '@swiggy_device_id';
 const V2_AUTH_SESSION_KEY = '@swiggy_v2_auth_session';
@@ -67,6 +67,45 @@ export async function clearV2AuthSession(): Promise<void> {
 
 export async function getCurrentLocation(): Promise<DeviceLocation> {
   const fallback: DeviceLocation = { lat: 28.5245, lng: 77.2066 };
+
+  if (Platform.OS === 'android') {
+    try {
+      const fineGranted = await PermissionsAndroid.check(
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
+      );
+      let hasPerm = fineGranted;
+      if (!hasPerm) {
+        const result = await PermissionsAndroid.requestMultiple([
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+        ]);
+        hasPerm =
+          result[PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION] ===
+            PermissionsAndroid.RESULTS.GRANTED ||
+          result[PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION] ===
+            PermissionsAndroid.RESULTS.GRANTED;
+      }
+
+      if (hasPerm && NativeModules.DoorbellDostLocation?.getCurrentLocation) {
+        const loc = await NativeModules.DoorbellDostLocation.getCurrentLocation();
+        if (
+          loc &&
+          typeof loc.lat === 'number' &&
+          typeof loc.lng === 'number' &&
+          Number.isFinite(loc.lat) &&
+          Number.isFinite(loc.lng)
+        ) {
+          return {
+            lat: Number(loc.lat.toFixed(6)),
+            lng: Number(loc.lng.toFixed(6)),
+          };
+        }
+      }
+    } catch {
+      // Fallback if GPS is disabled or permission rejected
+    }
+    return fallback;
+  }
 
   if (
     Platform.OS === 'web' &&

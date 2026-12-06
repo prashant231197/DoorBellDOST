@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { Colors, Shadows } from '../theme/colors';
 import { Fonts } from '../theme/typography';
@@ -13,13 +14,14 @@ export const TopNotificationBanner: React.FC<TopNotificationBannerProps> = ({
   onPressNotification,
 }) => {
   const { activeBannerNotification, dismissBannerNotification } = useApp();
+  const insets = useSafeAreaInsets();
 
   if (!activeBannerNotification) return null;
 
   const isHelperAssigned = activeBannerNotification.type === 'helper_assigned';
 
   return (
-    <View style={styles.wrapper} pointerEvents="box-none">
+    <View style={[styles.wrapper, { top: Math.max(insets.top + 8, 36) }]} pointerEvents="box-none">
       <Pressable
         onPress={() => {
           dismissBannerNotification(activeBannerNotification.id);

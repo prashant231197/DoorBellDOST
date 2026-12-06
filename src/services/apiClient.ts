@@ -520,6 +520,48 @@ export const ApiClient = {
         if (parsed) return parsed;
       }
     } catch {
+      // Fallback to direct Nominatim reverse geocode
+    }
+
+    try {
+      const nomUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
+        String(lat)
+      )}&lon=${encodeURIComponent(String(lng))}&addressdetails=1`;
+      const res = await fetchWithTimeout(
+        nomUrl,
+        {
+          method: 'GET',
+          headers: { Accept: 'application/json', 'User-Agent': 'DoorbellDost/2.0' },
+        },
+        4500
+      );
+      if (res.ok) {
+        const { data } = await parseJsonSafe(res);
+        const addr =
+          data.address && typeof data.address === 'object'
+            ? (data.address as Record<string, unknown>)
+            : {};
+        const road = String(addr.road || addr.residential || addr.building || '').trim();
+        const area = String(
+          addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district || ''
+        ).trim();
+        const city = String(addr.city || addr.town || addr.state_district || 'New Delhi').trim();
+        const pincode = String(addr.postcode || '110017').trim();
+        const formatted = String(data.display_name || '').trim();
+        if (formatted || road || area) {
+          return {
+            formattedAddress: formatted || `${road}, ${area}, ${city}`,
+            line1: road || area || `Near (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
+            area: area || city,
+            city,
+            pincode,
+            lat,
+            lng,
+            source: 'local-api',
+          };
+        }
+      }
+    } catch {
       // Standalone GPS fallback
     }
 

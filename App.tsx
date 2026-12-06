@@ -4,6 +4,7 @@ import { BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/b
 import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Lexend_400Regular,
   Lexend_500Medium,
@@ -34,9 +35,10 @@ const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 function DoorbellDostTabBar({ state, navigation }: BottomTabBarProps) {
   const currentRoute = state.routes[state.index]?.name;
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.tabBarWrap, Shadows.bottomNav]}>
+    <View style={[styles.tabBarWrap, Shadows.bottomNav, { paddingBottom: Math.max(insets.bottom, 10) }]}>
       {/* Home Pill */}
       <Pressable
         onPress={() => navigation.navigate('Home')}
@@ -143,6 +145,7 @@ function AppNavigator() {
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
+    ...MaterialCommunityIcons.font,
     Lexend_400Regular,
     Lexend_500Medium,
     Lexend_600SemiBold,
@@ -159,10 +162,12 @@ export default function App() {
   }
 
   return (
-    <AppProvider>
-      <StatusBar style="dark" />
-      <AppNavigator />
-    </AppProvider>
+    <SafeAreaProvider>
+      <AppProvider>
+        <StatusBar style="dark" />
+        <AppNavigator />
+      </AppProvider>
+    </SafeAreaProvider>
   );
 }
 

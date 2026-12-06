@@ -553,13 +553,52 @@ const server = http.createServer(async (req, res) => {
       const lat = Number(rawLat) || 28.5245;
       const lng = Number(rawLng) || 77.2066;
 
+      try {
+        const nomRes = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
+            String(lat)
+          )}&lon=${encodeURIComponent(String(lng))}&addressdetails=1`,
+          {
+            headers: { Accept: 'application/json', 'User-Agent': 'DoorbellDost/2.0' },
+            signal: AbortSignal.timeout(4000),
+          }
+        );
+        if (nomRes.ok) {
+          const nom = await nomRes.json();
+          const addr = nom.address || {};
+          const line1 = String(
+            addr.road || addr.residential || addr.building || addr.suburb || `Near (${lat.toFixed(4)}, ${lng.toFixed(4)})`
+          ).trim();
+          const area = String(
+            addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district || addr.town || 'Current Locality'
+          ).trim();
+          const city = String(addr.city || addr.town || addr.state_district || 'New Delhi').trim();
+          const pincode = String(addr.postcode || '110017').trim();
+          return sendJson(res, 200, {
+            statusCode: 0,
+            statusMessage: 'done successfully',
+            data: {
+              formatted_address: nom.display_name || `${line1}, ${area}, ${city} ${pincode}`,
+              line1,
+              area,
+              city,
+              pincode,
+              lat,
+              lng,
+            },
+          });
+        }
+      } catch {
+        // Fallback if Nominatim is unreachable
+      }
+
       return sendJson(res, 200, {
         statusCode: 0,
         statusMessage: 'done successfully',
         data: {
-          formatted_address: `Sector 17, Near Park (${lat.toFixed(4)}, ${lng.toFixed(4)}), New Delhi 110017`,
+          formatted_address: `Current Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
           line1: `Main Road (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
-          area: 'Saket Sector',
+          area: 'Detected Locality',
           city: 'New Delhi',
           pincode: '110017',
           lat,

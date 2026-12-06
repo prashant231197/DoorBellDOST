@@ -4,7 +4,6 @@ import {
   Image,
   Modal,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,10 +11,12 @@ import {
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as Haptics from 'expo-haptics';
-import { HeroImage, ServiceImages, Ui3dIcons } from '../assets/serviceImages';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { HeroHelperMale3D, HeroImage, ServiceImages, Ui3dIcons } from '../assets/serviceImages';
 import { useApp } from '../context/AppContext';
 import { Colors, Shadows } from '../theme/colors';
 import { Fonts } from '../theme/typography';
@@ -179,55 +180,116 @@ export const HomeScreen: React.FC = () => {
   const firstCartService = cart[0]?.service;
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* Clean 2D Top Bar matching screenshot */}
-      <View style={styles.topHeader}>
-        <Pressable
-          onPress={openLocationModal}
-          style={styles.locationBtn}
-          accessibilityRole="button"
-        >
-          <View style={styles.locationTitleRow}>
-            <Text style={styles.addressTitle} numberOfLines={1}>
-              {selectedAddress?.label || 'Select Location'}
-            </Text>
-            <MaterialCommunityIcons name="chevron-down" size={20} color={Colors.textPrimary} />
-          </View>
-          <Text style={styles.addressLine} numberOfLines={1}>
-            {selectedAddress
-              ? `${selectedAddress.line1}, ${selectedAddress.area}`
-              : 'Tap to choose your service address'}
-          </Text>
-        </Pressable>
-
-        <View style={styles.headerActions}>
-          <Pressable
-            onPress={() => (navigation as any).navigate('Pass')}
-            style={styles.walletCircleBtn}
-            accessibilityLabel={`Wallet balance ₹${walletBalance}`}
-          >
-            <Image source={Ui3dIcons.wallet} style={styles.walletIconImg} resizeMode="cover" />
-            <View style={styles.walletBadge}>
-              <Text style={styles.walletBadgeText}>₹{Math.round(walletBalance)}</Text>
-            </View>
-          </Pressable>
-
-          <Pressable
-            onPress={() => navigation.navigate('ProfileScreenRoute')}
-            style={styles.profileCircleBtn}
-            accessibilityLabel="Profile"
-          >
-            <MaterialCommunityIcons name="account" size={21} color={Colors.textPrimary} />
-          </Pressable>
-        </View>
-      </View>
-
+    <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Superuser Dispatch Banner (6204507166) */}
+        {/* Emerald Green Hero matching Pronto screenshot with Orange & Green 3D Male Helper */}
+        <LinearGradient colors={[Colors.emerald, Colors.emeraldDark]} style={styles.heroBanner}>
+          <View style={styles.topHeader}>
+            <Pressable
+              onPress={openLocationModal}
+              style={styles.locationBtn}
+              accessibilityRole="button"
+            >
+              <View style={styles.locationTitleRow}>
+                <Text style={styles.addressTitle} numberOfLines={1}>
+                  {selectedAddress?.label || 'Add Address'}
+                </Text>
+                <MaterialCommunityIcons name="chevron-down" size={20} color={Colors.white} />
+                <View style={styles.addAddrTag}>
+                  <Text style={styles.addAddrTagText}>+ Add</Text>
+                </View>
+              </View>
+              <Text style={styles.addressLine} numberOfLines={1}>
+                {selectedAddress
+                  ? `${selectedAddress.line1}, ${selectedAddress.area}`
+                  : 'Tap to fetch real-time location'}
+              </Text>
+            </Pressable>
+
+            <View style={styles.headerActions}>
+              <Pressable
+                onPress={() => (navigation as any).navigate('Pass')}
+                style={styles.walletCircleBtn}
+                accessibilityLabel={`Wallet balance ₹${walletBalance}`}
+              >
+                <Image source={Ui3dIcons.wallet} style={styles.walletIconImg} resizeMode="cover" />
+                <View style={styles.walletBadge}>
+                  <Text style={styles.walletBadgeText}>₹{Math.round(walletBalance)}</Text>
+                </View>
+              </Pressable>
+
+              <Pressable
+                onPress={() => navigation.navigate('ProfileScreenRoute')}
+                style={styles.profileCircleBtn}
+                accessibilityLabel="Profile"
+              >
+                <MaterialCommunityIcons name="account" size={22} color={Colors.emeraldDark} />
+              </Pressable>
+            </View>
+          </View>
+
+          <View style={styles.heroCenterRow}>
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <Text style={styles.heroHeadline}>
+                One professional,{'\n'}
+                <Text style={{ color: Colors.heroAccent }}>12+ </Text>
+                home cleaning{'\n'}services
+              </Text>
+            </View>
+            <Image
+              source={HeroHelperMale3D}
+              style={styles.heroMaleImg}
+              resizeMode="contain"
+            />
+          </View>
+
+          {/* 2 White Action Cards inside Hero matching Pronto screenshot */}
+          <View style={styles.heroCardsRow}>
+            <Pressable
+              onPress={() =>
+                services[0] &&
+                navigation.navigate('ServiceDetail', {
+                  serviceId: services[0].id,
+                  defaultMode: 'instant',
+                })
+              }
+              style={styles.heroActionCard}
+            >
+              <Text style={styles.heroCardTitle}>Get Instant{'\n'}Service</Text>
+              <View style={styles.heroBoltBadge}>
+                <MaterialCommunityIcons name="lightning-bolt" size={30} color={Colors.primary} />
+              </View>
+            </Pressable>
+
+            <Pressable
+              onPress={() =>
+                services[0] &&
+                navigation.navigate('ServiceDetail', {
+                  serviceId: services[0].id,
+                  defaultMode: 'schedule',
+                })
+              }
+              style={styles.heroActionCard}
+            >
+              <Text style={styles.heroCardTitle}>Schedule for{'\n'}Later</Text>
+              <View style={styles.heroScheduleBottom}>
+                <View style={styles.pickSlotPill}>
+                  <Text style={styles.pickSlotText}>Pick a slot</Text>
+                </View>
+                <View style={styles.heroCalBadge}>
+                  <MaterialCommunityIcons name="calendar-month" size={26} color={Colors.emerald} />
+                </View>
+              </View>
+            </Pressable>
+          </View>
+        </LinearGradient>
+
+        <View style={styles.whiteBody}>
+          {/* Superuser Dispatch Banner (6204507166) */}
         {isSuperUser ? (
           <Pressable
             onPress={() => navigation.navigate('SuperuserDispatch')}
@@ -435,6 +497,7 @@ export const HomeScreen: React.FC = () => {
               </Pressable>
             );
           })}
+        </View>
         </View>
       </ScrollView>
 
@@ -663,30 +726,37 @@ export const HomeScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.white },
+  container: { flex: 1, backgroundColor: Colors.emerald },
+  heroBanner: {
+    paddingHorizontal: 14,
+    paddingTop: 6,
+    paddingBottom: 16,
+  },
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 10,
-    backgroundColor: Colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    marginBottom: 8,
   },
   locationBtn: { flex: 1, paddingRight: 10 },
-  locationTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  locationTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   addressTitle: {
     fontSize: 18,
     fontFamily: Fonts.extraBold,
-    color: Colors.textPrimary,
-    maxWidth: '85%',
+    color: Colors.white,
+    maxWidth: '68%',
   },
+  addAddrTag: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 99,
+  },
+  addAddrTagText: { color: Colors.white, fontSize: 10, fontFamily: Fonts.bold },
   addressLine: {
     fontSize: 12,
     fontFamily: Fonts.regular,
-    color: Colors.textSecondary,
+    color: 'rgba(255,255,255,0.85)',
     marginTop: 1,
   },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -695,17 +765,15 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.primaryLight,
-    borderWidth: 1,
-    borderColor: Colors.primaryBorder,
+    backgroundColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  walletIconImg: { width: 24, height: 24, borderRadius: 12 },
+  walletIconImg: { width: 26, height: 26, borderRadius: 13 },
   walletBadge: {
     position: 'absolute',
-    bottom: -4,
-    backgroundColor: Colors.emerald,
+    bottom: -5,
+    backgroundColor: Colors.primary,
     paddingHorizontal: 5,
     paddingVertical: 1,
     borderRadius: 99,
@@ -715,14 +783,81 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    backgroundColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  scroll: { flex: 1 },
-  scrollContent: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 130 },
+  heroCenterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 2,
+  },
+  heroHeadline: {
+    fontSize: 21,
+    fontFamily: Fonts.extraBold,
+    color: Colors.white,
+    lineHeight: 27,
+  },
+  heroMaleImg: {
+    width: 148,
+    height: 148,
+    marginRight: -6,
+  },
+  heroCardsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 4,
+  },
+  heroActionCard: {
+    flex: 1,
+    backgroundColor: Colors.white,
+    borderRadius: 16,
+    padding: 12,
+    minHeight: 106,
+    justifyContent: 'space-between',
+  },
+  heroCardTitle: {
+    fontSize: 15,
+    fontFamily: Fonts.bold,
+    color: Colors.textPrimary,
+    lineHeight: 20,
+  },
+  heroBoltBadge: {
+    alignSelf: 'flex-end',
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: Colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroScheduleBottom: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    marginTop: 6,
+  },
+  pickSlotPill: {
+    borderWidth: 1,
+    borderColor: Colors.emerald,
+    backgroundColor: Colors.emeraldSoft,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 99,
+  },
+  pickSlotText: { fontSize: 11, fontFamily: Fonts.bold, color: Colors.emerald },
+  heroCalBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    backgroundColor: Colors.emeraldSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scroll: { flex: 1, backgroundColor: Colors.white },
+  scrollContent: { paddingBottom: 130, backgroundColor: Colors.white },
+  whiteBody: { paddingHorizontal: 14, paddingTop: 14, backgroundColor: Colors.white },
   liveAerobar: {
     flexDirection: 'row',
     alignItems: 'center',
